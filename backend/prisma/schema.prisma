@@ -1,0 +1,66 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Region {
+  id             String   @id @default(cuid())
+  name           String   @unique
+  nameKa         String
+  sortOrder      Int
+  lakes          Lake[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Lake {
+  id          String        @id @default(cuid())
+  name        String        @unique
+  nameKa      String
+  description String
+  latitude    Float
+  longitude   Float
+  regionId    String
+  region      Region        @relation(fields: [regionId], references: [id], onDelete: Cascade)
+  species     LakeSpecies[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@index([regionId])
+}
+
+model FishSpecies {
+  id             String        @id @default(cuid())
+  name           String        @unique
+  nameKa         String
+  slug           String        @unique
+  preferredMinC  Float
+  preferredMaxC  Float
+  pressureBias   Float
+  moonWeight     Float
+  lakes          LakeSpecies[]
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model LakeSpecies {
+  lakeId        String
+  fishSpeciesId String
+  lake          Lake        @relation(fields: [lakeId], references: [id], onDelete: Cascade)
+  fishSpecies   FishSpecies @relation(fields: [fishSpeciesId], references: [id], onDelete: Cascade)
+
+  @@id([lakeId, fishSpeciesId])
+}
